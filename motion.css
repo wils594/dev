@@ -1,0 +1,85 @@
+/* ==========================================================================
+   MOTION DESIGN — couche d'animations ajoutée au portfolio
+   Ne modifie ni la logique ni les styles existants : tout est additif.
+   ========================================================================== */
+
+/* 1. Barre de progression de lecture */
+.m-progress{
+  position:fixed;top:0;left:0;right:0;height:3px;z-index:100;pointer-events:none;
+  background:linear-gradient(90deg,var(--yellow),#FFE066,var(--yellow));
+  transform-origin:0 50%;transform:scaleX(0);
+  box-shadow:0 0 12px rgba(255,214,0,.6);
+}
+
+/* 2. Halo lumineux qui suit le curseur */
+.m-glow{
+  position:fixed;top:0;left:0;width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,214,0,.16),transparent 60%);
+  pointer-events:none;z-index:1;opacity:0;transition:opacity .6s var(--ease);
+  will-change:transform;
+}
+
+/* 3. Bandeau défilant (technologies) - CORRECTION */
+.m-marquee{
+  overflow:hidden;position:relative;z-index:2;
+  background:var(--black);color:var(--yellow);
+  padding:12px 0; /* Réduit de 18px à 12px pour être plus discret */
+  border-block:1px solid #222;
+  opacity: 0.9; /* Légère transparence pour l'intégrer au fond */
+}
+.m-marquee-track{display:flex;width:max-content;animation:mMarquee 45s linear infinite} /* Ralenti légèrement (45s au lieu de 34s) */
+.m-marquee:hover .m-marquee-track{animation-play-state:paused}
+.m-marquee span{
+  font-size:clamp(14px,2vw,20px); /* Texte un peu plus petit */
+  font-weight:700;letter-spacing:-.01em;
+  white-space:nowrap;padding:0 20px; /* Plus d'espace entre les mots */
+  opacity: 0.8;
+}
+/* Suppression des italiques complexes si présents, on garde simple */
+@keyframes mMarquee{to{transform:translateX(-50%)}}
+
+/* 4. Titres de section : trait qui se déploie à l'entrée */
+.m-title{position:relative;display:inline-block;padding-bottom:16px}
+.m-title::after{
+  content:"";position:absolute;left:50%;bottom:0;height:6px;width:0;
+  transform:translateX(-50%);border-radius:6px;
+  background:linear-gradient(90deg,var(--yellow),#CCA300);
+  transition:width 1s var(--ease) .3s;
+}
+.m-title.m-in::after{width:min(120px,60%)}
+
+/* 5. Compteurs animés */
+.m-count{display:inline-block;font-variant-numeric:tabular-nums}
+
+/* 6. Ondulation au clic */
+.btn,.skill-pill,.filter-btn,.time-slot,.faq-q,.cal-day{position:relative;overflow:hidden}
+.m-ripple{
+  position:absolute!important;border-radius:50%;pointer-events:none;z-index:0;
+  background:rgba(255,255,255,.35);transform:scale(0);opacity:1;
+  animation:mRipple .7s var(--ease) forwards;
+}
+@keyframes mRipple{to{transform:scale(1);opacity:0}}
+
+/* 7. Reflet qui traverse les cartes au survol */
+.project-card::after,.service-card::after,.skill-card::after,.ai-card::after{
+  content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);
+  transform:translateX(-120%);border-radius:inherit;
+}
+.project-card:hover::after,.service-card:hover::after,
+.skill-card:hover::after,.ai-card:hover::after{
+  transform:translateX(120%);transition:transform 1s var(--ease);
+}
+
+/* 8. Parallaxe douce du fond de héros */
+.hero-svg-bg{transition:transform .8s var(--ease)}
+
+/* 9. Entrées latérales pour les éléments de liste (complète .reveal) */
+.value-card.m-from-left{transform:translateX(-40px);opacity:0;transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.value-card.m-from-left.on{transform:none;opacity:1}
+
+/* 10. Respect des préférences d'accessibilité */
+@media (prefers-reduced-motion: reduce){
+  .m-progress,.m-glow,.m-marquee-track,.m-ripple{animation:none!important;transition:none!important}
+  .m-title::after{width:min(120px,60%)!important;transition:none!important}
+}
